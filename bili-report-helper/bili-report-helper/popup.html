@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>一键填写举报 · 设置</title>
+<style>
+  :root {
+    color-scheme: light;
+    --brand: #00aeec;
+    --on: #22c55e;
+    --text: #18191c;
+    --sub: #9499a0;
+    --line: #e3e5e7;
+    --bg: #ffffff;
+    --warn-bg: #fff7ec;
+    --warn-line: #ffb027;
+  }
+  * { box-sizing: border-box; }
+  body {
+    width: 340px; margin: 0; padding: 16px 18px 18px;
+    font: 13px/1.6 "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Source Han Sans SC",
+          "Noto Sans SC", -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    color: var(--text); background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  header { display: flex; align-items: center; gap: 7px; margin-bottom: 14px; }
+  header .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--on); flex: none;
+                transition: background .18s; }
+  body.off header .dot { background: #c9ccd0; }
+  h1 { flex: 1; font-size: 14px; font-weight: 600; margin: 0; letter-spacing: .2px; }
+
+  .field { display: block; margin-bottom: 14px; transition: opacity .18s; }
+  .lab { display: block; font-size: 12px; font-weight: 600; color: #61666d; margin-bottom: 5px; }
+  .lab.sub { font-weight: 400; color: var(--sub); }
+  .lab em { float: right; font-style: normal; font-weight: 400; color: #9499a0; }
+  input[type="text"], textarea {
+    width: 100%; padding: 7px 9px; font: inherit; color: var(--text);
+    border: 1px solid var(--line); border-radius: 6px; background: #fff;
+    transition: border-color .15s, box-shadow .15s; outline: none;
+  }
+  select {
+    width: 100%; padding: 7px 9px; font: inherit; color: var(--text);
+    border: 1px solid var(--line); border-radius: 6px; background: #fff;
+    outline: none; cursor: pointer;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  select:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(0,174,236,.12); }
+  #reason { margin-top: 7px; }
+  #reason[hidden] { display: none; }
+  input[type="text"]:focus, textarea:focus {
+    border-color: var(--brand); box-shadow: 0 0 0 3px rgba(0,174,236,.12);
+  }
+  textarea { resize: vertical; min-height: 62px; }
+  .tip { display: block; font-size: 11px; color: var(--sub); margin-top: 4px; line-height: 1.5; }
+
+  .switch { position: relative; flex: none; width: 38px; height: 21px; margin-top: 1px; }
+  .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 2; }
+  .slider {
+    position: absolute; inset: 0; background: #d6d9dd; border-radius: 11px;
+    transition: background .18s;
+  }
+  .slider::after {
+    content: ""; position: absolute; left: 2px; top: 2px; width: 17px; height: 17px;
+    background: #fff; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,.22);
+    transition: transform .18s;
+  }
+  .switch input:checked + .slider { background: var(--on); }
+  .switch input:checked + .slider::after { transform: translateX(17px); }
+  .switch.sm { width: 34px; height: 19px; margin-top: 0; }
+  .switch.sm .slider { border-radius: 10px; }
+  .switch.sm .slider::after { width: 15px; height: 15px; }
+  .switch.sm input:checked + .slider::after { transform: translateX(15px); }
+
+  .switch-row { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0 8px; transition: opacity .18s; }
+  .switch-row .switch-text { order: 1; flex: 1; min-width: 0; }
+  .switch-row .switch { order: 2; margin-left: auto; margin-top: 2px; }
+  .switch-text b { display: block; font-size: 12.5px; font-weight: 600; }
+  .switch-text small { display: block; font-size: 11px; color: var(--sub); }
+
+  .off-tip {
+    display: none; margin: 0 0 14px; padding: 8px 10px; border-radius: 6px;
+    background: #fff5f7; border-left: 3px solid #ff6699; color: #a13052;
+    font-size: 11.5px; line-height: 1.55;
+  }
+  body.off .off-tip { display: block; }
+  body.off .field, body.off .switch-row, body.off .warn { opacity: .45; }
+
+  .warn {
+    margin: 10px 0 16px; padding: 8px 10px; font-size: 11.5px; line-height: 1.6;
+    color: #8a5a00; background: var(--warn-bg); border-left: 3px solid var(--warn-line);
+    border-radius: 4px; display: none; transition: opacity .18s;
+  }
+  body.auto-on .warn { display: block; }
+
+  button {
+    width: 100%; padding: 8px 0; font: inherit; font-weight: 600; color: #fff;
+    background: var(--brand); border: 0; border-radius: 7px; cursor: pointer;
+    transition: filter .15s;
+  }
+  button:hover { filter: brightness(1.06); }
+  button:active { filter: brightness(.94); }
+
+  .status { min-height: 18px; margin: 8px 0 0; font-size: 11.5px; color: #1f9f72; }
+  .status.err { color: #e84b7a; }
+  footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid #f1f2f3;
+    font-size: 11px; color: var(--sub); line-height: 1.55; }
+
+  .range-row { display: flex; align-items: center; gap: 8px; }
+  input[type="range"] {
+    flex: 1; margin: 0; height: 4px; border-radius: 2px; cursor: pointer;
+    -webkit-appearance: none; appearance: none;
+    background: linear-gradient(to right,
+      var(--brand) 0%, var(--brand) var(--p, 50%),
+      #e3e5e7 var(--p, 50%), #e3e5e7 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: var(--brand); border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.28); cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--brand); border: 2px solid #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.28); cursor: pointer;
+  }
+  input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: #e3e5e7; }
+  .sec { margin: 16px 0 10px; padding-top: 12px; border-top: 1px dashed #eceef0;
+    font-size: 11.5px; font-weight: 600; color: #61666d; letter-spacing: .3px; }
+  .grp { margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: .2px; }
+  .switch-row.tight { margin: 0 0 10px; align-items: center; }
+  .switch-row.tight .switch { margin-top: 0; }
+  .switch-row.tight .switch-text b { font-size: 13px; letter-spacing: .2px; }
+  .switch-row.tight .switch-text small { font-size: 12px; margin-top: 1px; }
+  .radios { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+  .radios { display: flex; flex-direction: column; gap: 1px; }
+  .radios label {
+    display: flex; align-items: flex-start; gap: 7px; padding: 6px 8px;
+    border-radius: 6px; font-size: 12px; color: #33383d; cursor: pointer;
+    transition: background .12s;
+  }
+  .radios label:hover { background: #f6f7f8; }
+  .radios input { margin: 2px 0 0; accent-color: var(--brand); flex: none; }
+  .radios label:has(input:checked) { background: #eef9fe; color: #0b7ea6; }
+  #fishGroup { transition: opacity .18s; }
+  body.fish-off #fishGroup { opacity: .4; pointer-events: none; }
+</style>
+</head>
+<body>
+  <header>
+    <span class="dot"></span>
+    <h1>bili · 一键举报</h1>
+    <label class="switch sm" title="开启 / 关闭插件">
+      <input type="checkbox" id="enabled">
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <p class="off-tip">插件已关闭 —— 页面上不会出现举报按钮，也不会隐藏任何评论。打开右上角开关即可恢复。</p>
+
+  <label class="field">
+    <span class="lab">举报理由</span>
+    <select id="reasonSel">
+      <option value="色情低俗">色情低俗</option>
+      <option value="引战、不友善言论">引战、不友善言论</option>
+      <option value="传播他人隐私信息">传播他人隐私信息</option>
+      <option value="涉未成年人不良信息">涉未成年人不良信息</option>
+      <option value="违规广告引流">违规广告引流</option>
+      <option value="涉政敏感">涉政敏感</option>
+      <option value="传播谣言">传播谣言</option>
+      <option value="涉嫌诈骗">涉嫌诈骗</option>
+      <option value="无关内容刷屏">无关内容刷屏</option>
+      <option value="其他">其他</option>
+      <option value="__custom__">自定义（手填文字）</option>
+    </select>
+    <input type="text" id="reason" placeholder="手填举报理由文字" autocomplete="off" hidden>
+    <span class="tip">需与 B 站举报面板上的选项文字一致（如「无关内容刷屏」），否则无法自动勾选。</span>
+  </label>
+
+  <label class="field">
+    <span class="lab">详细描述（选填）<em id="counter">0/20</em></span>
+    <textarea id="detail" rows="3" maxlength="20" placeholder="人机无意义评论泛滥"></textarea>
+    <span class="tip">会原样填入举报弹窗的说明框。B 站该输入框上限为 <b>20 字</b>，超出部分会被截断，所以这里也做了同样限制。</span>
+  </label>
+
+  <div class="switch-row" style="margin-top:0">
+    <label class="switch">
+      <input type="checkbox" id="blockBan">
+      <span class="slider"></span>
+    </label>
+    <div class="switch-text">
+      <b>顺手拉黑</b>
+      <small>举报弹窗底部有个「拉黑 @某某」，自动帮你勾上。</small>
+    </div>
+  </div>
+
+  <div class="switch-row">
+    <label class="switch">
+      <input type="checkbox" id="autoSubmit">
+      <span class="slider"></span>
+    </label>
+    <div class="switch-text">
+      <b>一键举报（自动提交）</b>
+      <small>默认关闭 —— 关闭时只填写，提交由你本人点「确定」。</small>
+    </div>
+  </div>
+
+  <p class="warn">
+    已开启一键举报：填完后约 0.2 秒自动提交，举报不经确认直接发出。<br>
+    提交时优先直接调用弹窗组件的方法（不等 UI 渲染），失败才回退为点击「确定」。<br>
+    短时间大量提交容易触发平台风控，建议只在需要批量处理时临时打开。
+  </p>
+
+  <div class="switch-row tight" style="margin-top:20px">
+    <div class="switch-text">
+      <b>捞鱼模式</b>
+      <small>开启后仅举报大肥鱼的评论</small>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="fishMode">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div id="fishGroup">
+    <label class="field">
+      <span class="lab">判定线<em id="thVal">60</em></span>
+      <div class="range-row">
+        <input type="range" id="threshold" min="30" max="90" step="5" value="60">
+      </div>
+      <span class="tip">分数 ≥ 判定线即判为大肥鱼。调低捞得更多，也更容易误伤真人；默认 60。</span>
+    </label>
+
+    <div class="switch-row">
+      <label class="switch">
+        <input type="checkbox" id="showScore">
+        <span class="slider"></span>
+      </label>
+      <div class="switch-text">
+        <b>显示肥鱼浓度</b>
+        <small>在鱼评论的操作栏显示百分比，鼠标悬停可看每一条加分理由。</small>
+      </div>
+    </div>
+
+    <h2 class="grp">渔网</h2>
+
+    <span class="lab sub">评论显示模式</span>
+    <div class="radios">
+      <label><input type="radio" name="net" value="off"><span>显示所有评论</span></label>
+      <label><input type="radio" name="net" value="panel"><span>显示所有评论，在独立窗口查看肥鱼评论</span></label>
+      <label><input type="radio" name="net" value="inline"><span>只显示肥鱼评论</span></label>
+    </div>
+  </div>
+
+  <button id="save">保存设置</button>
+  <p class="status" id="status"></p>
+
+  <footer>识别全在本地完成，不联网、不上传、不读取 Cookie。设置保存在浏览器本地，修改后无需刷新页面即可生效。</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
